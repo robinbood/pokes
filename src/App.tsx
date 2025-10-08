@@ -1,6 +1,6 @@
 import "./index.css";
 import React, { useState } from "react";
-
+// interface for pokemon.you should probably  read the docummentation of the APO
 interface Pokemon {
   id: number;
   name: string;
@@ -12,7 +12,7 @@ interface Pokemon {
   }>;
   base_experience: number;
 }
-
+// well it explains  itself
 interface PokemonTeam {
   [key: string]: Pokemon;
 }
@@ -24,15 +24,15 @@ export function App() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
 
-
-
   const searchPokemon = async () => {
     if (!searchTerm.trim()) return;
 
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${searchTerm.toLowerCase()}`);
+      const response = await fetch(
+        `https://pokeapi.co/api/v2/pokemon/${searchTerm.toLowerCase()}`
+      );
       if (!response.ok) {
         throw new Error("Pokemon not found");
       }
@@ -55,18 +55,18 @@ export function App() {
 
     if (team[pokemon.name]) {
       setError("This Pokemon is already in your team");
-      // Set timer to clear error after 1 second
+
       setTimeout(() => {
         setError("");
       }, 1000);
       return;
     }
 
-    setTeam(prev => ({ ...prev, [pokemon.name]: pokemon }));
+    setTeam((prev) => ({ ...prev, [pokemon.name]: pokemon }));
   };
 
   const removeFromTeam = (name: string) => {
-    setTeam(prev => {
+    setTeam((prev) => {
       const updated = { ...prev };
       delete updated[name];
       return updated;
@@ -92,7 +92,11 @@ export function App() {
           onKeyDown={handleKeyPress}
           className="search-input"
         />
-        <button onClick={searchPokemon} className="search-button" disabled={loading}>
+        <button
+          onClick={searchPokemon}
+          className="search-button"
+          disabled={loading}
+        >
           {loading ? "Searching..." : "Search"}
         </button>
       </div>
@@ -102,15 +106,19 @@ export function App() {
       {pokemon && (
         <div className="pokemon-card">
           <img src={pokemon.sprites.front_default} alt={pokemon.name} />
-          <h3>{pokemon.name.charAt(0).toUpperCase() + pokemon.name.slice(1)}</h3>
+          <h3>
+            {pokemon.name.charAt(0).toUpperCase() + pokemon.name.slice(1)}
+          </h3>
           <div className="types">
-            {pokemon.types.map(t => (
+            {pokemon.types.map((t) => (
               <span key={t.type.name} className={`type type-${t.type.name}`}>
                 {t.type.name}
               </span>
             ))}
           </div>
-          <button onClick={addToTeam} className="add-button">Add to Team</button>
+          <button onClick={addToTeam} className="add-button">
+            Add to Team
+          </button>
         </div>
       )}
 
@@ -118,28 +126,41 @@ export function App() {
         <h2>Your Team ({Object.keys(team).length}/6)</h2>
         {Object.keys(team).length > 0 && (
           <>
-            <p>Types Covered: {Object.values(team).reduce((uniqueTypes, pokemon) => {
-              pokemon.types.forEach(t => {
-                if (!uniqueTypes.has(t.type.name)) uniqueTypes.add(t.type.name);
-              });
-              return uniqueTypes;
-            }, new Set<string>()).size}</p>
+            <p>
+              Types Covered:{" "}
+              {
+                // in a set map through all the types which can be done by flattening them and then iterating through them
+                new Set(
+                  Object.values(team).flatMap((pokemon) =>
+                    pokemon.types.map((t) => t.type.name)
+                  )
+                ).size
+              }
+            </p>
           </>
         )}
         <div className="team-grid">
-          {Object.values(team).map(p => (
+          {Object.values(team).map((p) => (
             <div key={p.name} className="team-card">
               <img src={p.sprites.front_default} alt={p.name} />
               <h4>{p.name.charAt(0).toUpperCase() + p.name.slice(1)}</h4>
               <div className="types">
-                {p.types.map(t => (
-                  <span key={t.type.name} className={`type type-${t.type.name}`}>
+                {p.types.map((t) => (
+                  <span
+                    key={t.type.name}
+                    className={`type type-${t.type.name}`}
+                  >
                     {t.type.name}
                   </span>
                 ))}
               </div>
               <p>Base Experience: {p.base_experience}</p>
-              <button onClick={() => removeFromTeam(p.name)} className="remove-button">Remove</button>
+              <button
+                onClick={() => removeFromTeam(p.name)}
+                className="remove-button"
+              >
+                Remove
+              </button>
             </div>
           ))}
         </div>
